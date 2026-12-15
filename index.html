@@ -257,7 +257,13 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
       ui.lastSaved = new Date();
-    }catch(e){ /* silent fallback: state stays in memory only */ }
+    }catch(e){
+      // state stays in memory only; warn once per page load so nobody relies on it silently
+      if(!ui.saveWarned){
+        ui.saveWarned = true;
+        alert('Achtung: Der Turnierstand kann auf diesem Gerät nicht gespeichert werden (z. B. im privaten Modus). Beim Neuladen wäre er weg – bitte zwischendurch über „💾 Sichern“ ein Backup machen.');
+      }
+    }
   }
   async function loadState(){
     try{
@@ -286,6 +292,16 @@
       [a[i],a[j]] = [a[j],a[i]];
     }
     return a;
+  }
+  function findDuplicateNames(names){
+    const seen = new Map();
+    const dups = [];
+    names.forEach(n=>{
+      const k = n.toLocaleLowerCase('de');
+      if(seen.has(k)){ if(!dups.includes(seen.get(k))) dups.push(seen.get(k)); }
+      else seen.set(k, n);
+    });
+    return dups;
   }
   function partnerKey(i,j){ return i<j ? i+'-'+j : j+'-'+i; }
 
@@ -436,8 +452,12 @@
     const pill = document.getElementById('count-pill');
     const startBtn = document.getElementById('start-btn');
     const n = names.length;
+    const dups = findDuplicateNames(names);
 
-    if(n === 0){
+    if(dups.length > 0){
+      pill.textContent = 'Doppelt eingetragen: ' + dups.join(', ') + ' – bitte unterscheidbar machen (z. B. „Anna K.“)';
+      pill.className = 'count-pill warn';
+    } else if(n === 0){
       pill.textContent = '0 Spieler:innen eingetragen';
       pill.className = 'count-pill';
     } else if(n < MIN_PLAYERS){
@@ -451,14 +471,14 @@
       pill.textContent = msg;
       pill.className = 'count-pill' + (eff === ui.setupCourts ? ' ok' : ' warn');
     }
-    if(startBtn) startBtn.disabled = n < MIN_PLAYERS;
+    if(startBtn) startBtn.disabled = n < MIN_PLAYERS || dups.length > 0;
   }
 
   // ---------- actions (exposed globally for inline handlers) ----------
   window.startTournament = function(){
     const ta = document.getElementById('player-input');
     const names = ta.value.split('\n').map(s=>s.trim()).filter(Boolean);
-    if(names.length < MIN_PLAYERS){ return; }
+    if(names.length < MIN_PLAYERS || findDuplicateNames(names).length > 0){ return; }
     state = {
       phase: 'tournament',
       round: 1,
@@ -526,6 +546,10 @@
   };
 
   window.finishTournament = function(){
+    const open = state.current && state.current.courts.some(c => c.scoreA !== null || c.scoreB !== null);
+    const msg = 'Turnier wirklich beenden? Danach können keine Runden mehr eingetragen werden.'
+      + (open ? '\n\nAchtung: Die Ergebnisse der laufenden Runde ' + state.current.roundNumber + ' sind noch nicht abgeschlossen und zählen nicht.' : '');
+    if(!confirm(msg)) return;
     state.phase = 'finished';
     releaseWakeLock();
     saveState();
@@ -541,6 +565,7 @@
   };
 
   window.startNewTournament = async function(){
+    if(!confirm('Neues Turnier starten? Das aktuelle Ergebnis wird gelöscht.\n\nTipp: Vorher das Ergebnis-Bild speichern.')) return;
     await clearState();
     state = null;
     render();
@@ -731,7 +756,8 @@
       ctx.fill();
 
       // points inside the bar
-      const pointsStr = String(p.points);
+      // podium follows the ranking: show the per-match average when match counts differ
+      const pointsStr = matchCountsDiffer() ? 'Ø ' + formatAvg(p) : String(p.points);
       const pointsSize = fitFontSize(ctx, pointsStr, barW - 30, 46, 26, '800');
       ctx.font = '800 ' + pointsSize + 'px Montserrat, sans-serif';
       ctx.fillStyle = '#020F23';
@@ -795,14 +821,25 @@
   };
 
   // ---------- rendering ----------
+  // Ranking by points per match, so players who sat out more often are not
+  // penalised. Ties: more matches played, then more total points, then name.
+  function avgPoints(p){ return p.gamesPlayed > 0 ? p.points / p.gamesPlayed : 0; }
+  function formatAvg(p){ return avgPoints(p).toFixed(1).replace('.', ','); }
+  function matchCountsDiffer(){
+    return new Set(state.players.map(p=>p.gamesPlayed)).size > 1;
+  }
   function standings(){
     return state.players
       .map((p,i)=>({...p, idx:i}))
-      .sort((a,b)=> b.points - a.points || a.sitOuts - b.sitOuts);
+      .sort((a,b)=> avgPoints(b) - avgPoints(a)
+        || b.gamesPlayed - a.gamesPlayed
+        || b.points - a.points
+        || a.name.localeCompare(b.name, 'de'));
   }
 
   function renderLeaderboard(){
     const sorted = standings();
+    const showAvg = matchCountsDiffer();
     return `
       <div class="leaderboard">
         <h2>🏆 Tabelle</h2>
@@ -811,7 +848,7 @@
             <div class="lb-rank">${rank+1}</div>
             <div>
               <div class="lb-name">${escapeHtml(p.name)}</div>
-              <div class="lb-meta">${p.gamesPlayed} Matches · ${p.sitOuts}× Pause</div>
+              <div class="lb-meta">${p.gamesPlayed} Matches · ${p.sitOuts}× Pause${showAvg ? ' · Ø ' + formatAvg(p) : ''}</div>
             </div>
             <div class="lb-points">${p.points}</div>
           </div>
@@ -947,6 +984,7 @@
   function renderFinished(){
     const sorted = standings();
     const winner = sorted[0];
+    const showAvg = matchCountsDiffer();
     return `
       <div class="finish-card">
         <img class="brand-logo" src="${LOGO_SRC}" alt="APC Alsdorf Logo" style="height:48px; margin-bottom:18px;">
@@ -954,13 +992,13 @@
         <h1>Turnier beendet</h1>
         <div class="winner-name">${escapeHtml(winner.name)}</div>
         <div style="color:var(--ink-soft); font-size:14px; margin-bottom:6px;">
-          ${winner.points} Punkte aus ${winner.gamesPlayed} Matches
+          ${winner.points} Punkte aus ${winner.gamesPlayed} Matches${showAvg ? ' · Ø ' + formatAvg(winner) + ' pro Match' : ''}
         </div>
         <div class="finish-list">
           ${sorted.map((p,rank)=>`
             <div class="lb-row ${rank===0?'first':''}">
               <div class="lb-rank">${rank+1}</div>
-              <div class="lb-name">${escapeHtml(p.name)}</div>
+              <div class="lb-name">${escapeHtml(p.name)}${showAvg ? `<div class="lb-meta">${p.gamesPlayed} Matches · Ø ${formatAvg(p)}</div>` : ''}</div>
               <div class="lb-points">${p.points}</div>
             </div>
           `).join('')}
