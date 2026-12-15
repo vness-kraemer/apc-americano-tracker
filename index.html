@@ -226,6 +226,23 @@
   .score-input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 4px rgba(47,107,255,0.22);}
   .score-input::placeholder{color:var(--ink-faint); font-weight:500;}
 
+  /* golden point at 12:12 */
+  .golden{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    margin-top:10px; padding:10px 10px 10px 14px; border-radius:var(--radius-sm);
+    background:var(--ball-soft); color:#FFE08A; font-size:14px; font-weight:600;
+  }
+  .golden-label{display:inline-flex; align-items:center; gap:7px;}
+  .golden-btns{display:flex; gap:6px;}
+  .golden-btn{min-height:40px; padding:8px 16px; font-size:14px; background:var(--surface-3); gap:7px;}
+  .golden-btn::before{content:''; width:8px; height:8px; border-radius:50%;}
+  .golden-btn.a::before{background:var(--blue-2);}
+  .golden-btn.b::before{background:var(--ball);}
+  .golden-btn:hover{background:#273042;}
+  .golden-undo{min-height:36px; padding:6px 12px; font-size:13px; background:transparent; color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px;}
+  .golden.won{background:var(--ball-soft);}
+  .h-score .gp{font-size:9.5px; font-weight:700; color:var(--ball); margin-left:5px; vertical-align:1px;}
+
   /* bottom bar like "PRICE ... Book Now" */
   .complete-row{margin:14px 0 4px;}
   .actionbar{
@@ -351,6 +368,38 @@
     .score-input{width:62px; height:54px; font-size:24px;}
     .backup-toggle{font-size:13.5px; gap:6px;}
   }
+  /* ---------- season: Christmas (1 Dec – 31 Jan, set in JS) ---------- */
+  .xmas .hero::after{
+    content:''; position:absolute; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      radial-gradient(2.2px 2.2px at 20px 30px, rgba(255,255,255,0.9) 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 90px 110px, rgba(255,255,255,0.75) 50%, transparent 51%),
+      radial-gradient(2.6px 2.6px at 150px 60px, rgba(255,255,255,0.85) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 60px 160px, rgba(255,255,255,0.6) 50%, transparent 51%),
+      radial-gradient(1.8px 1.8px at 130px 190px, rgba(255,255,255,0.7) 50%, transparent 51%);
+    background-size:180px 200px, 180px 200px, 180px 200px, 240px 260px, 240px 260px;
+    animation:snow 14s linear infinite;
+    opacity:0.8;
+  }
+  @keyframes snow{
+    from{background-position:0 0, 0 0, 0 0, 0 0, 0 0;}
+    to{background-position:30px 200px, -20px 200px, 10px 200px, 40px 260px, -30px 260px;}
+  }
+  .garland{position:absolute; left:0; right:0; top:0; height:28px; z-index:0; pointer-events:none;}
+  .garland svg{position:absolute; inset:0; width:100%; height:28px; overflow:visible;}
+  .bulb{
+    position:absolute; width:7px; height:9px; margin-left:-3.5px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:var(--ball); box-shadow:0 0 8px 2px rgba(253,187,11,0.65);
+    animation:twinkle 2.4s ease-in-out infinite;
+  }
+  .bulb.w{background:#FFF6DA; box-shadow:0 0 8px 2px rgba(255,246,218,0.6);}
+  .bulb.r{background:#FF5A5F; box-shadow:0 0 8px 2px rgba(255,90,95,0.55);}
+  .bulb.g{background:#4ADE80; box-shadow:0 0 8px 2px rgba(74,222,128,0.5);}
+  @keyframes twinkle{0%,100%{opacity:1;} 50%{opacity:0.35;}}
+  .xmas .hero-top{padding-top:20px;}
+  .season-tag{display:inline-flex; align-items:center; gap:6px; color:#FFE08A;}
+  @media (prefers-reduced-motion: reduce){ .xmas .hero::after, .bulb{animation:none;} }
+
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
 </style>
 </head>
@@ -690,6 +739,21 @@
     }
     saveState();
     renderScoresOnly();
+  };
+
+  // Golden point at 12:12: the team that wins it gets 13:12. team = 'A' | 'B' | null (back to 12:12).
+  const HALF = POINTS_TARGET / 2;
+  function goldenWinner(c){
+    if(c.scoreA === HALF + 1 && c.scoreB === HALF) return 'A';
+    if(c.scoreB === HALF + 1 && c.scoreA === HALF) return 'B';
+    return null;
+  }
+  window.setGoldenPoint = function(courtIdx, team){
+    const c = state.current.courts[courtIdx];
+    c.scoreA = team === 'A' ? HALF + 1 : HALF;
+    c.scoreB = team === 'B' ? HALF + 1 : HALF;
+    saveState();
+    renderScoresOnly(true);
   };
 
   window.completeRound = function(){
@@ -1079,11 +1143,50 @@
     copy:    '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     upload:  '<path d="M12 20V9"/><path d="m7 13 5-5 5 5"/><path d="M5 4h14"/>',
     plus:    '<path d="M12 5v14"/><path d="M5 12h14"/>',
-    info:    '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.4"/>'
+    info:    '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.4"/>',
+    star:    '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
   };
   function icon(name, size){
     const s = size || 18;
     return `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  }
+
+  // ---------- season: Christmas look from 1 Dec to 31 Jan ----------
+  // Switches itself on and off by date. For a preview outside the season: ?saison=weihnachten (or ?saison=aus).
+  function seasonMode(){
+    const q = new URLSearchParams(location.search).get('saison');
+    if(q === 'aus') return null;
+    if(q === 'weihnachten') return 'weihnachten';
+    const now = new Date();
+    const m = now.getMonth(), d = now.getDate();
+    if(m === 11 || m === 0){
+      if(m === 11 && d <= 26) return 'weihnachten';
+      if((m === 11 && d >= 27) || (m === 0 && d <= 6)) return 'neujahr';
+      return 'winter';
+    }
+    return null;
+  }
+  const SEASON = seasonMode();
+  if(SEASON) document.documentElement.classList.add('xmas');
+
+  function seasonKicker(normal, kind){
+    if(SEASON === 'weihnachten') return `<span class="season-tag">${icon('star', 14)}Weihnachts-${kind}</span>`;
+    if(SEASON === 'neujahr') return `<span class="season-tag">${icon('star', 14)}Neujahrs-${kind}</span>`;
+    return normal;
+  }
+
+  function garland(){
+    if(!SEASON) return '';
+    const n = 18, sags = 3, colors = ['', 'w', 'r', 'w', 'g', 'w'];
+    const y = t => 3 + 19 * Math.sin(Math.PI * ((t * sags) % 1));
+    let pts = [];
+    for(let k=0; k<=120; k++){ const t=k/120; pts.push((t*100).toFixed(2)+','+y(t).toFixed(2)); }
+    let bulbs = '';
+    for(let k=0; k<n; k++){
+      const t = (k + 0.5) / n;
+      bulbs += `<span class="bulb ${colors[k % colors.length]}" style="left:${(t*100).toFixed(2)}%; top:${(y(t)+1).toFixed(1)}px; animation-delay:${((k*0.37)%2.4).toFixed(2)}s"></span>`;
+    }
+    return `<div class="garland" aria-hidden="true"><svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline points="${pts.join(' ')}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>${bulbs}</div>`;
   }
 
   // ---------- light logo for dark backgrounds ----------
@@ -1168,6 +1271,26 @@
       oninput="setScore(${idx}, '${team}', this.value)" onblur="renderScoresOnly(true)" />`;
   }
 
+  function goldenHTML(c, idx){
+    const w = goldenWinner(c);
+    if(w){
+      return `<div class="golden won ${w === 'A' ? 'a' : 'b'}">
+        <span class="golden-label">${icon('star', 15)}Golden Point: Team ${w === 'A' ? 'Blau' : 'Gelb'}</span>
+        <button type="button" class="golden-undo" onclick="setGoldenPoint(${idx}, null)">Rückgängig</button>
+      </div>`;
+    }
+    if(c.scoreA === HALF && c.scoreB === HALF){
+      return `<div class="golden">
+        <span class="golden-label">${icon('star', 15)}12:12 – Golden Point gespielt?</span>
+        <div class="golden-btns">
+          <button type="button" class="golden-btn a" onclick="setGoldenPoint(${idx}, 'A')">Blau</button>
+          <button type="button" class="golden-btn b" onclick="setGoldenPoint(${idx}, 'B')">Gelb</button>
+        </div>
+      </div>`;
+    }
+    return '';
+  }
+
   function renderCourt(court, idx){
     const done = court.scoreA !== null && court.scoreB !== null;
     return `
@@ -1191,6 +1314,7 @@
           </div>
           ${scoreInput(idx, 'B', court.scoreB)}
         </div>
+        <div class="golden-slot">${goldenHTML(court, idx)}</div>
       </div>
     `;
   }
@@ -1201,7 +1325,7 @@
       const lines = r.courts.map(c=>`
         <div class="history-line">
           <span class="h-a">${escapeHtml(playerName(c.teamA[0]))} &amp; ${escapeHtml(playerName(c.teamA[1]))}</span>
-          <span class="h-score">${c.scoreA}:${c.scoreB}</span>
+          <span class="h-score">${c.scoreA}:${c.scoreB}${goldenWinner(c) ? '<span class="gp" title="Golden Point">GP</span>' : ''}</span>
           <span>${escapeHtml(playerName(c.teamB[0]))} &amp; ${escapeHtml(playerName(c.teamB[1]))}</span>
         </div>`).join('');
       return `<div class="history-item"><div class="history-round">Runde ${r.roundNumber}</div>${lines}</div>`;
@@ -1267,12 +1391,13 @@
     return `
       <div class="tour-wrap ${ui.swapMode ? 'swap-mode' : ''}">
         <div class="hero hero-round">
+          ${garland()}
           <div class="hero-top">
             ${brandLogo()}
             <button class="icon-btn" onclick="resetAll()" aria-label="Turnier zurücksetzen" title="Turnier zurücksetzen">${icon('reset', 20)}</button>
           </div>
           <div class="hero-body">
-            <div class="hero-kicker">Americano · Live</div>
+            <div class="hero-kicker">${seasonKicker('Americano · Live', 'Americano · Live')}</div>
             <div class="hero-title rnum">Runde ${state.round}</div>
             <div class="chips">
               <span class="chip blue">${icon('users', 15)}${state.players.length} Spieler:innen</span>
@@ -1333,6 +1458,7 @@
     return `
       <div class="finish-wrap">
         <div class="hero finish-hero">
+          ${garland()}
           <div class="hero-top">${brandLogo()}<span class="chip blue">${icon('flag', 15)}Beendet</span></div>
           <div class="winner-block">
             <div class="trophy-badge">${icon('trophy', 30)}</div>
@@ -1379,9 +1505,10 @@
     return `
       <div class="setup-wrap">
         <div class="hero hero-setup">
+          ${garland()}
           <div class="hero-top">${brandLogo()}</div>
           <div class="hero-stack">
-            <div class="hero-kicker">Padel-Turnier</div>
+            <div class="hero-kicker">${seasonKicker('Padel-Turnier', 'Turnier')}</div>
             <div class="hero-title">Americano<br>Tracker</div>
           </div>
           <p class="hero-lead">Runden, Teams und Pausen werden automatisch und fair generiert – ${POINTS_TARGET} Punkte pro Match.</p>
@@ -1460,6 +1587,8 @@ Carla
         if(el && (force || document.activeElement !== el)) el.value = v === null ? '' : v;
       });
       card.classList.toggle('done', c.scoreA !== null && c.scoreB !== null);
+      const slot = card.querySelector('.golden-slot');
+      if(slot){ const html = goldenHTML(c, i); if(slot.dataset.html !== html){ slot.innerHTML = html; slot.dataset.html = html; } }
     });
     const note = document.getElementById('progress-note');
     if(note) note.textContent = progressText();
