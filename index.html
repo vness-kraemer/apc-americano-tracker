@@ -2,223 +2,313 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EEF1F5">
 <title>APC Americano Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#F2F4F6;
+    --bg:#EEF1F5;
     --surface:#FFFFFF;
     --ink:#0B1420;
     --ink-soft:#5B6472;
+    --ink-faint:#8A93A0;
     --court:#020F23;
+    --court-2:#0B2347;
     --court-dark:#000810;
     --ball:#FDBB0B;
+    --ball-soft:#FFF4D2;
     --ball-dark:#9C7207;
     --team-b:#FDBB0B;
-    --line:#E1E5E9;
+    --line:#E3E7ED;
+    --ok:#2F7D4F;
+    --ok-soft:#E5F4EA;
     --danger:#C1502F;
-    --radius:14px;
+    --radius:18px;
+    --radius-sm:12px;
+    --shadow:0 1px 2px rgba(2,15,35,0.05), 0 6px 20px rgba(2,15,35,0.06);
+    --safe-bottom:env(safe-area-inset-bottom, 0px);
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
   body{
     background:var(--bg);
     color:var(--ink);
     font-family:'Montserrat', system-ui, sans-serif;
     min-height:100vh;
     -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
   }
-  #app{max-width:1180px; margin:0 auto; padding:20px 16px 80px;}
+  #app{max-width:1180px; margin:0 auto; padding:0 16px 48px;}
 
   /* Top bar */
   .topbar{
-    display:flex; align-items:center; justify-content:space-between;
-    gap:16px; margin-bottom:22px; flex-wrap:wrap;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:14px 0; margin-bottom:6px;
   }
-  .brand{display:flex; align-items:center; gap:12px;}
-  .brand .brand-logo{height:42px; width:auto; display:block;}
+  .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  .brand .brand-logo{height:38px; width:auto; display:block;}
   .brand .sub{
-    font-size:12.5px; color:var(--ink-soft); font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
-    border-left:2px solid var(--line); padding-left:12px;
+    font-size:11.5px; color:var(--ink-soft); font-weight:800; text-transform:uppercase; letter-spacing:0.08em;
+    border-left:2px solid var(--line); padding-left:12px; white-space:nowrap;
   }
 
   /* Buttons */
   button{
-    font-family:inherit; cursor:pointer; border:none; border-radius:10px;
-    padding:12px 18px; font-weight:700; font-size:14.5px; transition:transform .08s ease, opacity .15s ease, background .15s ease;
+    font-family:inherit; cursor:pointer; border:none; border-radius:var(--radius-sm);
+    padding:12px 18px; font-weight:700; font-size:15px; min-height:48px;
+    transition:transform .08s ease, opacity .15s ease, background .15s ease, box-shadow .15s ease;
   }
   button:active{transform:scale(0.97);}
-  .btn-primary{background:var(--court); color:#fff;}
-  .btn-primary:hover{background:var(--court-dark);}
-  .btn-primary:disabled{background:#B7C3C8; cursor:not-allowed;}
-  .btn-ghost{background:transparent; color:var(--court); border:2px solid var(--court);}
-  .btn-ghost:hover{background:rgba(2,15,35,0.06);}
-  .btn-danger-ghost{background:transparent; color:var(--danger); border:2px solid var(--danger); font-size:13px; padding:9px 14px;}
+  button:focus-visible{outline:3px solid var(--ball); outline-offset:2px;}
+  .btn-primary{background:var(--court); color:#fff; box-shadow:0 4px 14px rgba(2,15,35,0.22);}
+  .btn-primary:hover{background:var(--court-2);}
+  .btn-primary:disabled{background:#B9C2CE; color:#F4F6F9; box-shadow:none; cursor:not-allowed;}
+  .btn-accent{background:var(--ball); color:var(--court); box-shadow:0 4px 14px rgba(253,187,11,0.35);}
+  .btn-ghost{background:var(--surface); color:var(--court); border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--court);}
+  .btn-danger-ghost{
+    background:transparent; color:var(--danger); border:1.5px solid rgba(193,80,47,0.35);
+    font-size:13px; padding:8px 12px; min-height:38px;
+  }
+  .btn-block{width:100%;}
+
+  /* Cards */
+  .card{background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow);}
 
   /* Setup screen */
-  .setup-card{
-    background:var(--surface); border-radius:var(--radius); padding:28px;
-    box-shadow:0 1px 3px rgba(20,40,50,0.08);
-    max-width:640px; margin:0 auto;
-  }
-  .setup-card h1{
-    font-family:'Montserrat', sans-serif; font-weight:800; font-size:28px; color:var(--court-dark);
-    margin:0 0 6px;
-  }
-  .setup-card p.lead{color:var(--ink-soft); margin:0 0 22px; font-size:15px; line-height:1.5;}
-  label.field-label{display:block; font-weight:700; font-size:13.5px; margin-bottom:8px; color:var(--ink);}
+  .setup-card{padding:26px 22px; max-width:600px; margin:8px auto 0;}
+  .setup-card h1, .finish-hero h1{font-weight:900; font-size:27px; line-height:1.15; color:var(--court); margin:0 0 8px; letter-spacing:-0.01em;}
+  .setup-card p.lead{color:var(--ink-soft); margin:0 0 24px; font-size:14.5px; line-height:1.55;}
+  label.field-label{display:block; font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:10px; color:var(--ink-soft);}
 
-  .court-select-row{display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap;}
+  .court-select-row{display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-bottom:26px;}
   .court-btn{
-    width:52px; height:52px; border-radius:10px; border:2px solid var(--line); background:#FAFCFB;
-    font-family:'Montserrat', sans-serif; font-weight:800; font-size:19px; color:var(--ink); padding:0;
+    height:54px; border-radius:var(--radius-sm); border:1.5px solid var(--line); background:#F8FAFC;
+    font-weight:800; font-size:19px; color:var(--ink); padding:0; min-height:0;
   }
-  .court-btn.active{background:var(--court); border-color:var(--court); color:#fff;}
+  .court-btn.active{background:var(--court); border-color:var(--court); color:var(--ball); box-shadow:0 4px 12px rgba(2,15,35,0.22);}
   .court-btn:hover:not(.active){border-color:var(--court);}
 
   textarea{
-    width:100%; min-height:220px; border:1.5px solid var(--line); border-radius:10px;
-    padding:14px; font-family:'Montserrat', sans-serif; font-size:15px; resize:vertical; line-height:1.6;
-    background:#FAFCFB;
+    width:100%; min-height:230px; border:1.5px solid var(--line); border-radius:var(--radius-sm);
+    padding:14px 16px; font-family:'Montserrat', sans-serif; font-size:16px; resize:vertical; line-height:1.65;
+    background:#F8FAFC; color:var(--ink);
   }
-  textarea:focus{outline:none; border-color:var(--court);}
+  textarea:focus{outline:none; border-color:var(--court); background:#fff;}
   .count-pill{
-    display:inline-block; margin-top:10px; font-size:13px; font-weight:700;
-    padding:4px 10px; border-radius:20px; background:#EAF1EE; color:var(--ink-soft);
+    display:inline-block; margin-top:10px; font-size:12.5px; font-weight:700; line-height:1.4;
+    padding:6px 12px; border-radius:20px; background:#EDF0F4; color:var(--ink-soft);
   }
-  .count-pill.ok{background:#E4F3D6; color:#4C6B22;}
-  .count-pill.warn{background:#FFF3D6; color:#8A6A0F;}
-  .setup-hint{font-size:13px; color:var(--ink-soft); margin-top:14px; line-height:1.5;}
+  .count-pill.ok{background:var(--ok-soft); color:var(--ok);}
+  .count-pill.warn{background:var(--ball-soft); color:#7A5A06;}
+  .setup-actions{margin-top:22px;}
+  .setup-actions .btn-primary{width:100%; min-height:54px; font-size:16px;}
+  .setup-hint{font-size:12.5px; color:var(--ink-faint); margin-top:14px; line-height:1.55;}
+  .setup-restore{margin-top:20px; border-top:1px solid var(--line); padding-top:16px;}
 
-  /* Main tournament layout */
-  .tour-grid{display:grid; grid-template-columns: 1fr 300px; gap:20px; align-items:start;}
-  @media (max-width: 860px){ .tour-grid{grid-template-columns:1fr;} }
-
+  /* Round header */
   .round-header{
+    position:relative; overflow:hidden;
     background:var(--court); color:#fff; border-radius:var(--radius);
-    padding:18px 22px; display:flex; align-items:center; justify-content:space-between;
-    flex-wrap:wrap; gap:14px; margin-bottom:18px;
+    padding:20px 22px; display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:14px; margin-bottom:14px;
+    box-shadow:0 10px 30px rgba(2,15,35,0.25);
   }
-  .round-header .rnum{font-family:'Montserrat', sans-serif; font-weight:800; font-size:26px;}
-  .round-header .rsub{font-size:12.5px; opacity:0.85; font-weight:600;}
-  .header-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end;}
-  .backup-toggle{background:rgba(255,255,255,0.16); color:#fff; padding:8px 12px; font-size:13px;}
-  .backup-toggle:hover{background:rgba(255,255,255,0.28);}
+  /* subtle padel-court lines */
+  .round-header::before{
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:0.10;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 1px), #fff calc(50% - 1px), #fff calc(50% + 1px), transparent calc(50% + 1px)),
+      linear-gradient(0deg, transparent 30%, #fff 30%, #fff calc(30% + 2px), transparent calc(30% + 2px)),
+      linear-gradient(0deg, transparent 70%, #fff 70%, #fff calc(70% + 2px), transparent calc(70% + 2px));
+  }
+  .round-header > *{position:relative;}
+  .round-header .rlabel{font-size:11.5px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:var(--ball);}
+  .round-header .rnum{font-weight:900; font-size:30px; line-height:1.1; margin:2px 0 6px;}
+  .rchips{display:flex; flex-wrap:wrap; gap:6px;}
+  .rchip{font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:20px; background:rgba(255,255,255,0.12); white-space:nowrap;}
+  .header-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .backup-toggle{background:rgba(255,255,255,0.14); color:#fff; padding:10px 14px; font-size:13.5px; min-height:44px;}
+  .backup-toggle:hover{background:rgba(255,255,255,0.24);}
   .backup-toggle.active{background:var(--ball); color:var(--court);}
-  .backup-toggle.active:hover{background:var(--ball);}
 
-  .swap-hint{
-    background:#EAF1EE; border:1px solid #CFE0D8; color:var(--court-dark); border-radius:12px;
-    padding:10px 16px; font-size:13.5px; margin-bottom:14px; font-weight:600;
-  }
-  .swap-target{cursor:default;}
-  .swap-mode .swap-target{
-    cursor:pointer; border-bottom:1.5px dashed var(--court); padding:1px 2px; border-radius:3px;
-  }
-  .swap-mode .swap-target:hover{background:rgba(2,15,35,0.06);}
-  .swap-target.selected{
-    background:var(--ball) !important; color:var(--court) !important; border-bottom-color:transparent;
-  }
-  @media (max-width: 640px){
-    .round-header{padding:16px 18px;}
-    .header-actions{width:100%; justify-content:center;}
-  }
-
-  .court-card{
-    background:var(--surface); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px;
-    box-shadow:0 1px 3px rgba(20,40,50,0.08);
-  }
-  .court-title{font-size:12.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin-bottom:12px;}
-  .score-row{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:9px 0;}
-  .score-row + .score-row{border-top:1px solid var(--line); margin-top:2px; padding-top:14px;}
-  .team-info{flex:1; min-width:0;}
-  .team-tag{
-    display:inline-block; font-size:11.5px; font-weight:800; padding:3px 9px; border-radius:6px;
-    margin-bottom:6px;
-  }
-  .team-tag.a{background:var(--court); color:#fff;}
-  .team-tag.b{background:var(--team-b); color:var(--court);}
-  .team-names{font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:break-word;}
-  .score-input{
-    width:64px; height:52px; text-align:center; font-family:'Montserrat', sans-serif; font-weight:800; font-size:24px;
-    border:1.5px solid var(--line); border-radius:10px; background:#FAFCFB; flex-shrink:0;
-  }
-  .score-input:focus{outline:none; border-color:var(--court);}
-  @media (max-width: 380px){
-    .team-names{font-size:14.5px;}
-    .score-input{width:56px; height:48px; font-size:21px;}
-  }
-
+  /* Resting + notes */
   .resting-box{
-    background:#FFF8E8; border:1px solid #F0DFAE; border-radius:12px; padding:12px 16px;
-    font-size:13.5px; color:#7A5E1C; margin-bottom:18px;
+    display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+    background:var(--surface); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:14px;
+    font-size:13.5px; color:var(--ink-soft); box-shadow:var(--shadow);
   }
-  .resting-box b{color:#5C4614;}
-  .courts-reduced-note{
-    background:#FDECEA; border:1px solid #F3C6BE; color:#8A2E1D; border-radius:12px; padding:10px 16px;
-    font-size:13px; margin-bottom:14px;
+  .resting-label{font-weight:800; font-size:11.5px; text-transform:uppercase; letter-spacing:0.07em; color:var(--ball-dark);}
+  .rest-chip{background:var(--ball-soft); color:#5C4614; font-weight:700; padding:5px 11px; border-radius:20px; font-size:13.5px;}
+  .courts-reduced-note, .swap-hint{
+    border-radius:var(--radius-sm); padding:12px 14px; font-size:13px; margin-bottom:14px; line-height:1.5; font-weight:600;
+  }
+  .courts-reduced-note{background:#FDECEA; color:#8A2E1D;}
+  .swap-hint{background:var(--ball-soft); color:#5C4614;}
+
+  /* Swap mode */
+  .swap-target{cursor:default; border-radius:6px;}
+  .swap-mode .swap-target{
+    cursor:pointer; padding:2px 5px; margin:-2px -1px; background:rgba(2,15,35,0.05);
+    outline:1.5px dashed rgba(2,15,35,0.35); outline-offset:-1px;
+  }
+  .swap-mode .rest-chip .swap-target{background:transparent;}
+  .swap-target.selected{background:var(--ball) !important; color:var(--court) !important; outline-color:transparent !important;}
+
+  /* Layout */
+  .tour-grid{
+    display:grid; gap:20px; align-items:start;
+    grid-template-columns:minmax(0,1fr) 320px;
+    grid-template-areas:"main board" "history board";
+  }
+  .area-main{grid-area:main; min-width:0;}
+  .area-board{grid-area:board; min-width:0;}
+  .area-history{grid-area:history; min-width:0;}
+  @media (max-width: 900px){
+    .tour-grid{grid-template-columns:minmax(0,1fr); grid-template-areas:"main" "board" "history"; gap:16px;}
   }
 
-  .complete-row{display:flex; justify-content:space-between; align-items:center; margin:18px 0 6px; flex-wrap:wrap; gap:10px;}
+  /* Court cards */
+  .courts{display:grid; gap:14px; grid-template-columns:minmax(0,1fr);}
+  @media (min-width: 620px) and (max-width: 900px), (min-width: 1100px){ .courts{grid-template-columns:repeat(2, minmax(0,1fr));} }
+  .court-card{padding:16px 16px 14px; border:2px solid transparent; transition:border-color .2s ease;}
+  .court-card.done{border-color:rgba(47,125,79,0.35);}
+  .court-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .court-title{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft);}
+  .court-num{
+    width:28px; height:28px; border-radius:50%; background:var(--court); color:var(--ball);
+    display:inline-flex; align-items:center; justify-content:center; font-size:13.5px; letter-spacing:0;
+  }
+  .court-status{font-size:11.5px; font-weight:800; color:var(--ok); opacity:0; transition:opacity .2s ease;}
+  .court-card.done .court-status{opacity:1;}
+  .score-row{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:10px 12px 10px 14px; border-radius:var(--radius-sm); background:#F6F8FB; position:relative;
+  }
+  .score-row::before{content:''; position:absolute; left:0; top:10px; bottom:10px; width:4px; border-radius:4px;}
+  .score-row.a::before{background:var(--court);}
+  .score-row.b::before{background:var(--team-b);}
+  .vs{display:flex; align-items:center; gap:10px; margin:6px 0; font-size:10.5px; font-weight:900; color:var(--ink-faint); letter-spacing:0.1em;}
+  .vs::before, .vs::after{content:''; flex:1; height:1px; background:var(--line);}
+  .team-info{flex:1; min-width:0;}
+  .team-tag{display:block; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:3px;}
+  .team-tag.a{color:var(--court-2);}
+  .team-tag.b{color:var(--ball-dark);}
+  .team-names{font-size:16.5px; font-weight:800; line-height:1.35; overflow-wrap:anywhere;}
+  .team-names .amp{color:var(--ink-faint); font-weight:600;}
+  .score-input{
+    width:68px; height:56px; text-align:center; font-family:'Montserrat', sans-serif; font-weight:900; font-size:26px;
+    border:1.5px solid var(--line); border-radius:var(--radius-sm); background:#fff; color:var(--court); flex-shrink:0;
+    -moz-appearance:textfield; appearance:textfield;
+  }
+  .score-input::-webkit-outer-spin-button, .score-input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  .score-input:focus{outline:none; border-color:var(--court); box-shadow:0 0 0 4px rgba(253,187,11,0.35);}
+  .score-input::placeholder{color:#C3CAD4;}
+
+  /* Round actions */
+  .complete-row{margin:18px 0 4px;}
+  .progress-note{font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:8px; text-align:center;}
+  .complete-row .btn-primary{width:100%; min-height:56px; font-size:15.5px;}
+  .secondary-actions{display:flex; gap:10px; margin-top:12px;}
+  .secondary-actions .btn-ghost{flex:1; font-size:14px;}
+  @media (max-width: 900px){
+    .tour-wrap{padding-bottom:calc(110px + var(--safe-bottom));}
+    .actionbar{
+      position:fixed; left:0; right:0; bottom:0; z-index:50;
+      padding:10px 16px calc(12px + var(--safe-bottom));
+      background:rgba(238,241,245,0.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+      border-top:1px solid var(--line);
+    }
+    .actionbar .progress-note{margin-bottom:6px;}
+    .complete-row{margin-top:16px;}
+  }
 
   /* Leaderboard */
-  .leaderboard{
-    background:var(--surface); border-radius:var(--radius); padding:18px 18px 10px;
-    box-shadow:0 1px 3px rgba(20,40,50,0.08); position:sticky; top:16px;
-  }
-  .leaderboard h2{
-    font-family:'Montserrat', sans-serif; font-weight:800; font-size:18px; margin:0 0 12px; color:var(--court-dark);
-    display:flex; align-items:center; gap:6px;
-  }
-  .lb-row{
-    display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14.5px;
-  }
+  .leaderboard{padding:18px 16px 8px; position:sticky; top:16px;}
+  @media (max-width: 900px){ .leaderboard{position:static;} }
+  .leaderboard h2{font-weight:900; font-size:18px; margin:0 0 8px; color:var(--court); display:flex; align-items:center; gap:8px;}
+  .lb-row{display:flex; align-items:center; gap:12px; padding:10px 4px; border-bottom:1px solid var(--line); font-size:14.5px;}
   .lb-row:last-child{border-bottom:none;}
-  .lb-rank{width:20px; font-weight:800; color:var(--ink-soft); font-size:13px;}
-  .lb-row.first .lb-rank{color:var(--ball-dark);}
-  .lb-name{flex:1; font-weight:700;}
-  .lb-points{font-family:'Montserrat', sans-serif; font-weight:800; font-size:18px; color:var(--court-dark);}
-  .lb-meta{font-size:11px; color:var(--ink-soft); font-weight:600;}
+  .lb-rank{
+    width:28px; height:28px; flex-shrink:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+    font-weight:800; color:var(--ink-soft); font-size:13px; background:#F0F3F7;
+  }
+  .lb-row.r1 .lb-rank{background:var(--ball); color:var(--court);}
+  .lb-row.r2 .lb-rank{background:#D5DBE3; color:var(--court);}
+  .lb-row.r3 .lb-rank{background:#E9C9A5; color:#5A3A14;}
+  .lb-body{flex:1; min-width:0;}
+  .lb-name{font-weight:800; overflow-wrap:anywhere;}
+  .lb-points{font-weight:900; font-size:19px; color:var(--court); font-variant-numeric:tabular-nums;}
+  .lb-meta{font-size:11.5px; color:var(--ink-faint); font-weight:600; margin-top:1px;}
 
   /* History */
-  .history{margin-top:26px;}
-  .history h3{font-size:13px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-soft); margin:0 0 10px;}
-  .history-item{
-    background:var(--surface); border-radius:10px; padding:10px 14px; margin-bottom:8px; font-size:13px;
-    color:var(--ink-soft); box-shadow:0 1px 2px rgba(20,40,50,0.06);
+  .history{padding:4px 16px;}
+  .history summary{
+    list-style:none; cursor:pointer; padding:14px 0; font-weight:800; font-size:14px; color:var(--court);
+    display:flex; align-items:center; justify-content:space-between;
   }
-  .history-item b{color:var(--ink);}
+  .history summary::-webkit-details-marker{display:none;}
+  .history summary::after{content:'▾'; color:var(--ink-faint); transition:transform .2s ease;}
+  .history[open] summary::after{transform:rotate(180deg);}
+  .history-item{border-top:1px solid var(--line); padding:12px 0;}
+  .history-round{font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:var(--ink-soft); margin-bottom:6px;}
+  .history-line{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:center; font-size:13px; padding:3px 0;}
+  .history-line .h-a{text-align:right;}
+  .history-line .h-score{font-weight:900; color:var(--court); background:#F0F3F7; padding:2px 8px; border-radius:8px; font-variant-numeric:tabular-nums;}
 
   /* Finished screen */
-  .finish-card{
-    background:var(--surface); border-radius:var(--radius); padding:32px; text-align:center;
-    max-width:520px; margin:40px auto 0; box-shadow:0 1px 3px rgba(20,40,50,0.08);
+  .finish-wrap{max-width:560px; margin:0 auto;}
+  .finish-hero{
+    position:relative; overflow:hidden; background:var(--court); color:#fff; border-radius:var(--radius);
+    padding:28px 22px 24px; text-align:center; box-shadow:0 10px 30px rgba(2,15,35,0.25);
   }
-  .finish-card .trophy{font-size:44px; margin-bottom:6px;}
-  .finish-card h1{font-family:'Montserrat', sans-serif; font-weight:800; font-size:26px; margin:0 0 4px; color:var(--court-dark);}
-  .finish-card .winner-name{font-size:24px; font-weight:800; margin:4px 0 20px;}
-  .finish-list{text-align:left; margin-top:10px;}
-
-  .footer-actions{display:flex; justify-content:center; margin-top:26px;}
+  .finish-hero h1{color:#fff; font-size:15px; font-weight:800; text-transform:uppercase; letter-spacing:0.12em; margin:0 0 18px;}
+  .finish-hero .trophy{font-size:40px; line-height:1;}
+  .finish-hero .winner-name{font-size:30px; font-weight:900; color:var(--ball); margin:8px 0 4px; overflow-wrap:anywhere;}
+  .finish-hero .winner-sub{font-size:13.5px; opacity:0.85; font-weight:600;}
+  .podium{display:grid; grid-template-columns:1fr 1.1fr 1fr; gap:8px; align-items:end; margin-top:22px;}
+  .podium-spot{text-align:center; min-width:0;}
+  .podium-name{font-size:13px; font-weight:800; margin-bottom:6px; overflow-wrap:anywhere;}
+  .podium-bar{border-radius:12px 12px 6px 6px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px; color:var(--court);}
+  .podium-spot.p1 .podium-bar{height:96px; background:var(--ball);}
+  .podium-spot.p2 .podium-bar{height:72px; background:#D5DBE3;}
+  .podium-spot.p3 .podium-bar{height:56px; background:#E9C9A5;}
+  .finish-list{padding:8px 16px; margin-top:14px;}
+  .footer-actions{display:flex; flex-direction:column; gap:10px; margin-top:18px;}
+  .footer-actions .btn-accent, .footer-actions .btn-ghost{width:100%; min-height:54px;}
+  .footer-note{font-size:12px; color:var(--ink-soft); text-align:center;}
 
   /* Backup panel */
-  .backup-panel{
-    background:var(--surface); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px;
-    box-shadow:0 1px 3px rgba(20,40,50,0.08); border:1.5px dashed var(--line);
-  }
-  .backup-panel h3{font-family:'Montserrat', sans-serif; font-weight:800; font-size:16px; margin:0 0 6px; color:var(--court-dark);}
-  .backup-panel p{font-size:13px; color:var(--ink-soft); margin:0 0 10px; line-height:1.5;}
+  .backup-panel{padding:18px; margin-bottom:14px; border:1.5px dashed #CDD4DE;}
+  .backup-panel h3{font-weight:900; font-size:16px; margin:0 0 6px; color:var(--court);}
+  .backup-panel p{font-size:13px; color:var(--ink-soft); margin:0 0 10px; line-height:1.55;}
   .backup-textarea{
-    width:100%; min-height:70px; font-family:monospace; font-size:11px; color:var(--ink-soft);
-    border:1.5px solid var(--line); border-radius:8px; padding:10px; background:#FAFCFB; resize:vertical;
+    width:100%; min-height:72px; font-family:ui-monospace, monospace; font-size:12px; color:var(--ink-soft); line-height:1.4;
+    border:1.5px solid var(--line); border-radius:10px; padding:10px; background:#F8FAFC; resize:vertical;
   }
   .backup-actions{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; align-items:center;}
-  .backup-msg{font-size:12.5px; font-weight:700; color:#4C6B22; margin-left:4px;}
+  .backup-msg{font-size:12.5px; font-weight:700; color:var(--ok); margin-left:4px;}
   .restore-toggle-link{
-    background:none; border:none; color:var(--court); text-decoration:underline; font-size:13px; padding:0; font-weight:700;
+    background:none; border:none; color:var(--court); text-decoration:underline; text-underline-offset:3px;
+    font-size:13px; padding:4px 0; min-height:0; font-weight:700;
   }
+
+  @media (max-width: 420px){
+    #app{padding:0 12px 40px;}
+    .brand .brand-logo{height:32px;}
+    .brand .sub{font-size:10.5px; padding-left:10px;}
+    .setup-card{padding:22px 16px;}
+    .round-header{padding:18px;}
+    .round-header .rnum{font-size:26px;}
+    .header-actions{width:100%;}
+    .header-actions .backup-toggle{flex:1;}
+    .team-names{font-size:15.5px;}
+    .score-input{width:62px; height:54px; font-size:24px;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
 </style>
 </head>
 <body>
@@ -320,20 +410,82 @@
     return below.concat(at.slice(0, needed));
   }
 
-  function buildTeamsForGroup(group, partnerHistory){
-    const options = [
+  // ---------- pairing ----------
+  // Goal: everybody partners with as many different people as possible and
+  // meets as many different opponents as possible. Repeated partnerships are
+  // weighted much more heavily than repeated opponents; repeats grow
+  // quadratically, so a third meeting costs far more than a second.
+  const PARTNER_WEIGHT = 100;
+  const OPPONENT_WEIGHT = 10;
+  const SEARCH_RESTARTS = 40;
+
+  function countMeetings(){
+    const partners = new Map(), opponents = new Map();
+    const bump = (m,a,b)=>{ const k = partnerKey(a,b); m.set(k, (m.get(k)||0) + 1); };
+    state.history.forEach(r=>{
+      r.courts.forEach(c=>{
+        bump(partners, c.teamA[0], c.teamA[1]);
+        bump(partners, c.teamB[0], c.teamB[1]);
+        c.teamA.forEach(a=>c.teamB.forEach(b=>bump(opponents, a, b)));
+      });
+    });
+    return { partners, opponents };
+  }
+
+  function splitCost(teamA, teamB, meet){
+    const sq = (m,a,b)=>{ const n = m.get(partnerKey(a,b))||0; return n*n; };
+    let cost = PARTNER_WEIGHT * (sq(meet.partners, teamA[0], teamA[1]) + sq(meet.partners, teamB[0], teamB[1]));
+    teamA.forEach(a=>teamB.forEach(b=>{ cost += OPPONENT_WEIGHT * sq(meet.opponents, a, b); }));
+    return cost;
+  }
+
+  // best of the three possible team splits for a group of four
+  function bestSplit(group, meet){
+    const options = shuffle([
       [[group[0],group[1]],[group[2],group[3]]],
       [[group[0],group[2]],[group[1],group[3]]],
       [[group[0],group[3]],[group[1],group[2]]]
-    ];
-    const shuffledOptions = shuffle(options);
-    for(const opt of shuffledOptions){
-      const [teamA, teamB] = opt;
-      const aRepeat = partnerHistory.has(partnerKey(teamA[0], teamA[1]));
-      const bRepeat = partnerHistory.has(partnerKey(teamB[0], teamB[1]));
-      if(!aRepeat && !bRepeat) return opt;
+    ]);
+    let best = null;
+    for(const opt of options){
+      const cost = splitCost(opt[0], opt[1], meet);
+      if(best === null || cost < best.cost) best = { teams: opt, cost };
     }
-    return shuffledOptions[0];
+    return best;
+  }
+
+  // Random restarts + hill climbing: swap players between courts while it helps.
+  function findGroups(playingIdx, courtsNow, meet){
+    let bestGroups = null, bestCost = Infinity;
+    const restarts = courtsNow > 1 ? SEARCH_RESTARTS : 1;
+    for(let r=0; r<restarts && bestCost > 0; r++){
+      const order = shuffle(playingIdx);
+      const groups = [];
+      for(let g=0; g<courtsNow; g++) groups.push(order.slice(g*4, g*4+4));
+      const costs = groups.map(g=>bestSplit(g, meet).cost);
+      let improved = true;
+      while(improved){
+        improved = false;
+        for(let g1=0; g1<courtsNow; g1++){
+          for(let g2=g1+1; g2<courtsNow; g2++){
+            for(let i=0; i<4; i++){
+              for(let j=0; j<4; j++){
+                const a = groups[g1].slice(), b = groups[g2].slice();
+                [a[i], b[j]] = [b[j], a[i]];
+                const ca = bestSplit(a, meet).cost, cb = bestSplit(b, meet).cost;
+                if(ca + cb < costs[g1] + costs[g2]){
+                  groups[g1] = a; groups[g2] = b; costs[g1] = ca; costs[g2] = cb;
+                  improved = true;
+                }
+              }
+            }
+          }
+        }
+      }
+      const total = costs.reduce((s,c)=>s+c, 0);
+      if(total < bestCost){ bestCost = total; bestGroups = groups; }
+    }
+    return bestGroups;
   }
 
   function generateRound(){
@@ -341,23 +493,13 @@
     const restingCount = state.players.length - courtsNow*4;
     const restingIdx = pickResting(state.players, restingCount);
     const restingSet = new Set(restingIdx);
-    const playingIdx = shuffle(state.players.map((p,i)=>i).filter(i=>!restingSet.has(i)));
+    const playingIdx = state.players.map((p,i)=>i).filter(i=>!restingSet.has(i));
 
-    const partnerHistory = new Set();
-    state.history.forEach(r=>{
-      r.courts.forEach(c=>{
-        partnerHistory.add(partnerKey(c.teamA[0], c.teamA[1]));
-        partnerHistory.add(partnerKey(c.teamB[0], c.teamB[1]));
-      });
-    });
+    const meet = countMeetings();
+    const groups = findGroups(playingIdx, courtsNow, meet);
 
-    const groups = [];
-    for(let g=0; g<courtsNow; g++){
-      groups.push(playingIdx.slice(g*4, g*4+4));
-    }
-
-    const courts = groups.map((group)=>{
-      const [teamA, teamB] = buildTeamsForGroup(group, partnerHistory);
+    const courts = shuffle(groups).map((group)=>{
+      const [teamA, teamB] = bestSplit(group, meet).teams;
       return { teamA, teamB, scoreA:null, scoreB:null };
     });
 
@@ -841,12 +983,12 @@
     const sorted = standings();
     const showAvg = matchCountsDiffer();
     return `
-      <div class="leaderboard">
+      <div class="card leaderboard">
         <h2>🏆 Tabelle</h2>
         ${sorted.map((p,rank)=>`
-          <div class="lb-row ${rank===0 ? 'first':''}">
+          <div class="lb-row ${rank<3 ? 'r'+(rank+1) : ''}">
             <div class="lb-rank">${rank+1}</div>
-            <div>
+            <div class="lb-body">
               <div class="lb-name">${escapeHtml(p.name)}</div>
               <div class="lb-meta">${p.gamesPlayed} Matches · ${p.sitOuts}× Pause${showAvg ? ' · Ø ' + formatAvg(p) : ''}</div>
             </div>
@@ -868,29 +1010,47 @@
     return `<span class="swap-target ${selected?'selected':''}" onclick="selectForSwap('${locKey}')">${escapeHtml(playerName(playerIdx))}</span>`;
   }
 
-  function renderCourt(court, idx){
-    const teamAReady = court.scoreA !== null;
-    const teamBReady = court.scoreB !== null;
+  function brandBar(extra){
     return `
-      <div class="court-card">
-        <div class="court-title">Platz ${idx+1}</div>
-        <div class="score-row">
+      <div class="topbar">
+        <div class="brand">
+          <img class="brand-logo" src="${LOGO_SRC}" alt="APC Alsdorf Logo">
+          <span class="sub">Americano Tracker</span>
+        </div>
+        ${extra || ''}
+      </div>
+    `;
+  }
+
+  function scoreInput(idx, team, value){
+    return `<input class="score-input" type="number" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done"
+      min="0" max="${POINTS_TARGET}" placeholder="–" aria-label="Punkte Team ${team === 'A' ? 'Blau' : 'Gelb'}, Platz ${idx+1}"
+      value="${value !== null ? value : ''}"
+      oninput="setScore(${idx}, '${team}', this.value)" onblur="renderScoresOnly(true)" />`;
+  }
+
+  function renderCourt(court, idx){
+    const done = court.scoreA !== null && court.scoreB !== null;
+    return `
+      <div class="card court-card ${done ? 'done' : ''}" data-court="${idx}">
+        <div class="court-head">
+          <div class="court-title"><span class="court-num">${idx+1}</span>Platz ${idx+1}</div>
+          <div class="court-status">✓ Eingetragen</div>
+        </div>
+        <div class="score-row a">
           <div class="team-info">
             <span class="team-tag a">Team Blau</span>
-            <div class="team-names">${nameSpan(court.teamA[0], 'c:'+idx+':A:0')} &amp; ${nameSpan(court.teamA[1], 'c:'+idx+':A:1')}</div>
+            <div class="team-names">${nameSpan(court.teamA[0], 'c:'+idx+':A:0')} <span class="amp">&amp;</span> ${nameSpan(court.teamA[1], 'c:'+idx+':A:1')}</div>
           </div>
-          <input class="score-input" type="number" min="0" max="${POINTS_TARGET}" placeholder="–"
-            value="${teamAReady ? court.scoreA : ''}"
-            oninput="setScore(${idx}, 'A', this.value)" />
+          ${scoreInput(idx, 'A', court.scoreA)}
         </div>
-        <div class="score-row">
+        <div class="vs">VS</div>
+        <div class="score-row b">
           <div class="team-info">
             <span class="team-tag b">Team Gelb</span>
-            <div class="team-names">${nameSpan(court.teamB[0], 'c:'+idx+':B:0')} &amp; ${nameSpan(court.teamB[1], 'c:'+idx+':B:1')}</div>
+            <div class="team-names">${nameSpan(court.teamB[0], 'c:'+idx+':B:0')} <span class="amp">&amp;</span> ${nameSpan(court.teamB[1], 'c:'+idx+':B:1')}</div>
           </div>
-          <input class="score-input" type="number" min="0" max="${POINTS_TARGET}" placeholder="–"
-            value="${teamBReady ? court.scoreB : ''}"
-            oninput="setScore(${idx}, 'B', this.value)" />
+          ${scoreInput(idx, 'B', court.scoreB)}
         </div>
       </div>
     `;
@@ -899,26 +1059,29 @@
   function renderHistory(){
     if(state.history.length === 0) return '';
     const items = state.history.slice().reverse().map(r=>{
-      const lines = r.courts.map((c,i)=>
-        `Platz ${i+1}: ${escapeHtml(playerName(c.teamA[0]))} &amp; ${escapeHtml(playerName(c.teamA[1]))} <b>${c.scoreA}:${c.scoreB}</b> ${escapeHtml(playerName(c.teamB[0]))} &amp; ${escapeHtml(playerName(c.teamB[1]))}`
-      ).join('<br>');
-      return `<div class="history-item"><b>Runde ${r.roundNumber}</b><br>${lines}</div>`;
+      const lines = r.courts.map(c=>`
+        <div class="history-line">
+          <span class="h-a">${escapeHtml(playerName(c.teamA[0]))} &amp; ${escapeHtml(playerName(c.teamA[1]))}</span>
+          <span class="h-score">${c.scoreA}:${c.scoreB}</span>
+          <span>${escapeHtml(playerName(c.teamB[0]))} &amp; ${escapeHtml(playerName(c.teamB[1]))}</span>
+        </div>`).join('');
+      return `<div class="history-item"><div class="history-round">Runde ${r.roundNumber}</div>${lines}</div>`;
     }).join('');
-    return `<div class="history"><h3>Bisherige Runden</h3>${items}</div>`;
+    return `<details class="card history"><summary>Bisherige Runden (${state.history.length})</summary>${items}</details>`;
   }
 
   function renderBackupPanel(){
     const saved = ui.lastSaved ? ui.lastSaved.toLocaleTimeString('de-DE') : '–';
     return `
-      <div class="backup-panel">
-        <h3>Sicherung</h3>
+      <div class="card backup-panel">
+        <h3>💾 Sicherung</h3>
         <p>Der Stand wird automatisch nach jeder Änderung gespeichert (zuletzt: ${saved}). Zusätzlich könnt ihr hier jederzeit einen Text-Schnappschuss ziehen und euch selbst schicken – falls ihr den Tracker mal auf einem anderen Gerät neu öffnen müsst.</p>
         <textarea class="backup-textarea" id="backup-textarea" readonly onclick="this.select()">${buildBackupString()}</textarea>
         <div class="backup-actions">
           <button class="btn-ghost" onclick="copyBackupText()">In Zwischenablage kopieren</button>
           ${ui.backupMsg ? `<span class="backup-msg">${ui.backupMsg}</span>` : ''}
         </div>
-        <p style="margin-top:14px;"><b>Backup wiederherstellen:</b> Text unten einfügen, falls der Tracker seinen Stand verloren hat.</p>
+        <p style="margin-top:16px;"><b>Backup wiederherstellen:</b> Text unten einfügen, falls der Tracker seinen Stand verloren hat.</p>
         <textarea class="backup-textarea" id="restore-textarea" placeholder="APC-AMERICANO-BACKUP-V2:..."></textarea>
         <div class="backup-actions">
           <button class="btn-ghost" onclick="restoreFromText('restore-textarea')">Wiederherstellen</button>
@@ -927,55 +1090,65 @@
     `;
   }
 
+  function progressText(){
+    const total = state.current.courts.length;
+    const done = state.current.courts.filter(c => c.scoreA !== null && c.scoreB !== null).length;
+    return done === total
+      ? 'Alle Ergebnisse eingetragen ✓'
+      : `${done} von ${total} ${total === 1 ? 'Platz' : 'Plätzen'} eingetragen`;
+  }
+
   function renderTournament(){
     const ready = allScoresEntered();
     const reduced = state.current.effectiveCourts < state.numCourts;
-    const restingSpans = state.current.resting.length
-      ? state.current.resting.map((i,ri)=>nameSpan(i, 'r:'+ri)).join(', ')
-      : '–';
+    const restingChips = state.current.resting.length
+      ? state.current.resting.map((i,ri)=>`<span class="rest-chip">${nameSpan(i, 'r:'+ri)}</span>`).join('')
+      : '<span>niemand</span>';
+    const lastDone = state.history.length > 0 ? state.history[state.history.length-1].roundNumber : null;
     return `
-      <div class="topbar">
-        <div class="brand">
-          <img class="brand-logo" src="${LOGO_SRC}" alt="APC Alsdorf Logo">
-          <span class="sub">Americano Tracker</span>
-        </div>
-        <button class="btn-danger-ghost" onclick="resetAll()">Zurücksetzen</button>
-      </div>
+      <div class="tour-wrap ${ui.swapMode ? 'swap-mode' : ''}">
+        ${brandBar(`<button class="btn-danger-ghost" onclick="resetAll()">Zurücksetzen</button>`)}
 
-      <div class="round-header">
-        <div>
-          <div class="rnum">Runde ${state.round}</div>
-          <div class="rsub">${state.players.length} Spieler:innen · ${state.current.effectiveCourts} Plätze aktiv · ${POINTS_TARGET}-Punkte-Matches</div>
-        </div>
-        <div class="header-actions">
-          <button class="backup-toggle ${ui.swapMode?'active':''}" onclick="toggleSwapMode()">${ui.swapMode ? '✅ Fertig' : '🔀 Tauschen'}</button>
-          <button class="backup-toggle" onclick="toggleBackupPanel()">💾 Sichern</button>
-        </div>
-      </div>
-
-      ${ui.backupOpen ? renderBackupPanel() : ''}
-
-      <div class="${ui.swapMode ? 'swap-mode' : ''}">
-        <div class="tour-grid">
+        <div class="round-header">
           <div>
+            <div class="rlabel">Läuft gerade</div>
+            <div class="rnum">Runde ${state.round}</div>
+            <div class="rchips">
+              <span class="rchip">${state.players.length} Spieler:innen</span>
+              <span class="rchip">${state.current.effectiveCourts} ${state.current.effectiveCourts === 1 ? 'Platz' : 'Plätze'} aktiv</span>
+              <span class="rchip">${POINTS_TARGET} Punkte</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="backup-toggle ${ui.swapMode?'active':''}" onclick="toggleSwapMode()">${ui.swapMode ? '✅ Fertig' : '🔀 Tauschen'}</button>
+            <button class="backup-toggle ${ui.backupOpen?'active':''}" onclick="toggleBackupPanel()">💾 Sichern</button>
+          </div>
+        </div>
+
+        ${ui.backupOpen ? renderBackupPanel() : ''}
+
+        <div class="tour-grid">
+          <div class="area-main">
             ${reduced ? `<div class="courts-reduced-note">Nur ${state.current.effectiveCourts} von ${state.numCourts} gewählten Plätzen aktiv – nicht genug Spieler:innen für mehr.</div>` : ''}
             ${ui.swapMode ? `<div class="swap-hint">🔀 Tippe zwei Namen an, um sie zu tauschen (z. B. bei Verletzung, Partner-Wunsch oder Zuspätkommer:in).</div>` : ''}
-            <div class="resting-box">⏸️ Pause diese Runde: <b>${restingSpans}</b></div>
-            ${state.current.courts.map((c,i)=>renderCourt(c,i)).join('')}
+            <div class="resting-box"><span class="resting-label">⏸ Pause</span>${restingChips}</div>
+            <div class="courts">${state.current.courts.map((c,i)=>renderCourt(c,i)).join('')}</div>
 
             <div class="complete-row">
-              <button class="btn-primary" ${ready ? '' : 'disabled'} onclick="completeRound()">
-                Runde ${state.round} abschließen &amp; nächste Runde starten
-              </button>
-              <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                ${state.history.length > 0 ? `<button class="btn-ghost" onclick="undoLastRound()">↩ Runde ${state.history[state.history.length-1].roundNumber} zurücknehmen</button>` : ''}
-                <button class="btn-ghost" onclick="finishTournament()">Turnier beenden</button>
+              <div class="actionbar">
+                <div class="progress-note" id="progress-note">${progressText()}</div>
+                <button class="btn-primary" id="complete-btn" ${ready ? '' : 'disabled'} onclick="completeRound()">
+                  Runde ${state.round} abschließen &amp; weiter →
+                </button>
+              </div>
+              <div class="secondary-actions">
+                ${lastDone !== null ? `<button class="btn-ghost" onclick="undoLastRound()">↩ Runde ${lastDone} zurück</button>` : ''}
+                <button class="btn-ghost" onclick="finishTournament()">🏁 Turnier beenden</button>
               </div>
             </div>
-
-            ${renderHistory()}
           </div>
-          <div>${renderLeaderboard()}</div>
+          <div class="area-board">${renderLeaderboard()}</div>
+          <div class="area-history">${renderHistory()}</div>
         </div>
       </div>
     `;
@@ -985,29 +1158,39 @@
     const sorted = standings();
     const winner = sorted[0];
     const showAvg = matchCountsDiffer();
+    const value = p => showAvg ? 'Ø ' + formatAvg(p) : p.points;
+    const spot = (p, place) => p ? `
+      <div class="podium-spot p${place}">
+        <div class="podium-name">${place === 1 ? '🥇' : place === 2 ? '🥈' : '🥉'} ${escapeHtml(p.name)}</div>
+        <div class="podium-bar">${value(p)}</div>
+      </div>` : '<div></div>';
     return `
-      <div class="finish-card">
-        <img class="brand-logo" src="${LOGO_SRC}" alt="APC Alsdorf Logo" style="height:48px; margin-bottom:18px;">
-        <div class="trophy">🏆</div>
-        <h1>Turnier beendet</h1>
-        <div class="winner-name">${escapeHtml(winner.name)}</div>
-        <div style="color:var(--ink-soft); font-size:14px; margin-bottom:6px;">
-          ${winner.points} Punkte aus ${winner.gamesPlayed} Matches${showAvg ? ' · Ø ' + formatAvg(winner) + ' pro Match' : ''}
+      <div class="finish-wrap">
+        ${brandBar()}
+        <div class="finish-hero">
+          <h1>Turnier beendet</h1>
+          <div class="trophy">🏆</div>
+          <div class="winner-name">${escapeHtml(winner.name)}</div>
+          <div class="winner-sub">${winner.points} Punkte aus ${winner.gamesPlayed} Matches${showAvg ? ' · Ø ' + formatAvg(winner) + ' pro Match' : ''}</div>
+          <div class="podium">${spot(sorted[1], 2)}${spot(sorted[0], 1)}${spot(sorted[2], 3)}</div>
         </div>
-        <div class="finish-list">
+        <div class="card finish-list">
           ${sorted.map((p,rank)=>`
-            <div class="lb-row ${rank===0?'first':''}">
+            <div class="lb-row ${rank<3 ? 'r'+(rank+1) : ''}">
               <div class="lb-rank">${rank+1}</div>
-              <div class="lb-name">${escapeHtml(p.name)}${showAvg ? `<div class="lb-meta">${p.gamesPlayed} Matches · Ø ${formatAvg(p)}</div>` : ''}</div>
+              <div class="lb-body">
+                <div class="lb-name">${escapeHtml(p.name)}</div>
+                <div class="lb-meta">${p.gamesPlayed} Matches${showAvg ? ' · Ø ' + formatAvg(p) : ''}</div>
+              </div>
               <div class="lb-points">${p.points}</div>
             </div>
           `).join('')}
         </div>
-      </div>
-      <div class="footer-actions" style="flex-direction:column; gap:10px;">
-        <button class="btn-primary" id="sharepic-btn" onclick="downloadSharePic()">📸 Ergebnis-Bild für Instagram</button>
-        <div style="font-size:12px; color:var(--ink-soft); text-align:center;">Öffnet in neuem Tab – dort Bild lange gedrückt halten &amp; speichern</div>
-        <button class="btn-ghost" onclick="startNewTournament()">Neues Turnier starten</button>
+        <div class="footer-actions">
+          <button class="btn-accent" id="sharepic-btn" onclick="downloadSharePic()">📸 Ergebnis-Bild für Instagram</button>
+          <div class="footer-note">Öffnet in neuem Tab – dort Bild lange gedrückt halten &amp; speichern</div>
+          <button class="btn-ghost" onclick="startNewTournament()">Neues Turnier starten</button>
+        </div>
       </div>
     `;
   }
@@ -1015,34 +1198,29 @@
   function renderSetup(){
     const courtButtons = [];
     for(let n=1; n<=MAX_COURTS; n++){
-      courtButtons.push(`<button type="button" class="court-btn ${n===ui.setupCourts?'active':''}" data-n="${n}" onclick="selectCourts(${n})">${n}</button>`);
+      courtButtons.push(`<button type="button" class="court-btn ${n===ui.setupCourts?'active':''}" data-n="${n}" onclick="selectCourts(${n})" aria-label="${n} ${n===1?'Platz':'Plätze'}">${n}</button>`);
     }
     return `
-      <div class="topbar">
-        <div class="brand">
-          <img class="brand-logo" src="${LOGO_SRC}" alt="APC Alsdorf Logo">
-          <span class="sub">Americano Tracker</span>
-        </div>
-      </div>
-      <div class="setup-card">
+      ${brandBar()}
+      <div class="card setup-card">
         <h1>Neues Turnier einrichten</h1>
         <p class="lead">Wählt zuerst, wie viele Plätze euch zur Verfügung stehen, dann tragt die Namen ein. Runden, Team-Zuteilung und Pausen werden danach automatisch und fair generiert – ${POINTS_TARGET} Punkte pro Match.</p>
 
         <label class="field-label">Anzahl Plätze</label>
         <div class="court-select-row">${courtButtons.join('')}</div>
 
-        <label class="field-label">Namen der Spieler:innen (ein Name pro Zeile)</label>
-        <textarea id="player-input" placeholder="Anna
+        <label class="field-label" for="player-input">Spieler:innen – ein Name pro Zeile</label>
+        <textarea id="player-input" autocapitalize="words" autocomplete="off" spellcheck="false" placeholder="Anna
 Ben
 Carla
 ..." oninput="updateSetupHint()"></textarea>
         <div><span class="count-pill" id="count-pill">0 Spieler:innen eingetragen</span></div>
-        <div style="margin-top:22px;">
-          <button class="btn-primary" id="start-btn" disabled onclick="startTournament()">Turnier starten</button>
+        <div class="setup-actions">
+          <button class="btn-primary" id="start-btn" disabled onclick="startTournament()">Turnier starten 🎾</button>
         </div>
-        <div class="setup-hint">Reicht die Spielerzahl nicht für alle gewählten Plätze, werden pro Runde automatisch weniger Plätze genutzt. Bei einer Spielerzahl, die nicht durch 4 teilbar ist, sitzen entsprechend viele Personen pro Runde aus – reihum, sodass jede:r ungefähr gleich oft pausiert.</div>
+        <div class="setup-hint">Reicht die Spielerzahl nicht für alle gewählten Plätze, werden pro Runde automatisch weniger Plätze genutzt. Bei einer Spielerzahl, die nicht durch 4 teilbar ist, sitzen entsprechend viele Personen pro Runde aus – reihum, sodass jede:r ungefähr gleich oft pausiert. Partner und Gegner wechseln so, dass möglichst niemand doppelt zusammen oder gegeneinander spielt.</div>
 
-        <div style="margin-top:18px; border-top:1px solid var(--line); padding-top:14px;">
+        <div class="setup-restore">
           <button class="restore-toggle-link" onclick="toggleSetupRestore()">
             ${ui.setupRestoreOpen ? 'Wiederherstellen ausblenden' : 'Läuft schon ein Turnier? Aus Backup wiederherstellen'}
           </button>
@@ -1067,12 +1245,34 @@ Carla
     } else if(state.phase === 'finished'){
       app.innerHTML = renderFinished();
     }
+    // jump to the top when a new screen or a new round appears (not on swaps/backup toggles)
+    const viewKey = state ? state.phase + ':' + state.round : 'setup';
+    if(lastViewKey !== null && viewKey !== lastViewKey) window.scrollTo(0, 0);
+    lastViewKey = viewKey;
   }
+  let lastViewKey = null;
 
-  function renderScoresOnly(){
-    const btnRow = document.querySelector('.complete-row .btn-primary');
-    if(btnRow) btnRow.disabled = !allScoresEntered();
+  // Light update after typing a score: sync the opposite field, card state,
+  // progress and the complete button without re-rendering (keeps focus/keyboard).
+  // force=true (on blur) also rewrites the focused field, e.g. 30 -> 24.
+  function renderScoresOnly(force){
+    if(!state || !state.current) return;
+    state.current.courts.forEach((c,i)=>{
+      const card = document.querySelector('.court-card[data-court="'+i+'"]');
+      if(!card) return;
+      const inputs = card.querySelectorAll('.score-input');
+      [c.scoreA, c.scoreB].forEach((v,k)=>{
+        const el = inputs[k];
+        if(el && (force || document.activeElement !== el)) el.value = v === null ? '' : v;
+      });
+      card.classList.toggle('done', c.scoreA !== null && c.scoreB !== null);
+    });
+    const note = document.getElementById('progress-note');
+    if(note) note.textContent = progressText();
+    const btn = document.getElementById('complete-btn');
+    if(btn) btn.disabled = !allScoresEntered();
   }
+  window.renderScoresOnly = renderScoresOnly;
 
   // ---------- init ----------
   (async function init(){
