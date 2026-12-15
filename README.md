@@ -4,7 +4,7 @@ Der Punktetracker, der schneller rechnet als ihr nach dem dritten Match noch im 
 
 Gebaut für Americano-Turniere des **Alsdorfer Padel Club (APC)** – läuft komplett im Browser, merkt sich alles, verzeiht Fehler, und macht am Ende sogar noch ein Bild für Instagram. Läuft auf jedem Gerät mit Browser. Kostet nix. Muss nicht installiert werden. Kein Konto, kein Login, kein Kleingedrucktes.
 
-### 🔗 [Jetzt live ausprobieren → apc-americano-tracker.netlify.app](https://apc-americano-tracker.netlify.app/)
+### 🔗 [Jetzt live ausprobieren → apc-americano-tracker.vercel.app](https://apc-americano-tracker.vercel.app/)
 
 ---
 
@@ -35,7 +35,7 @@ Ist bereits live unter dem Link oben. Wer sich eine eigene Kopie bauen will (z. 
 
 1. Repo forken/klonen
 2. `index.html` liegt im Root – kein Build nötig, keine Abhängigkeiten außer dem Google Font "Montserrat"
-3. Bei [Netlify](https://netlify.com) einbinden: **Add new site → Import an existing project**, alle Build-Felder leer lassen, Deploy klicken
+3. Bei [Vercel](https://vercel.com) einbinden: **Add New… → Project**, Repo importieren, Framework „Other“ wählen, alle Build-Felder leer lassen, Deploy klicken
 4. Fertig ist die eigene URL
 
 ## Technisches Kleingedruckte
